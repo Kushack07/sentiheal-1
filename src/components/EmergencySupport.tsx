@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Phone, MapPin, MessageCircle, AlertTriangle, Heart, Clock, Users, Shield } from "lucide-react";
@@ -13,40 +12,26 @@ interface CrisisResource {
   name: string;
   phone: string;
   text?: string;
+  textHref?: string;
+  website?: string;
   description: string;
   availability: string;
   type: "hotline" | "text" | "chat" | "local";
 }
 
-interface SafetyPlan {
-  triggers: string[];
-  warnings: string[];
-  copingStrategies: string[];
-  supportContacts: string[];
-  professionals: string[];
-  environmentSafety: string[];
-}
-
 export const EmergencySupport = () => {
   const [isInCrisis, setIsInCrisis] = useState(false);
-  const [safetyPlan, setSafetyPlan] = useState<SafetyPlan>({
-    triggers: [],
-    warnings: [],
-    copingStrategies: [],
-    supportContacts: [],
-    professionals: [],
-    environmentSafety: []
-  });
-  const [zipCode, setZipCode] = useState("");
   const { toast } = useToast();
 
   const crisisResources: CrisisResource[] = [
     {
       id: "988",
-      name: "Suicide & Crisis Lifeline",
+      name: "988 Suicide & Crisis Lifeline (U.S.)",
       phone: "988",
-      text: "Text 'HELLO' to 741741",
-      description: "24/7 support for people in emotional distress or suicidal crisis",
+      text: "Text 988",
+      textHref: "sms:988",
+      website: "https://988lifeline.org/get-help/",
+      description: "Free, confidential call, text, and chat support in the United States.",
       availability: "24/7",
       type: "hotline"
     },
@@ -55,6 +40,8 @@ export const EmergencySupport = () => {
       name: "Crisis Text Line",
       phone: "",
       text: "Text HOME to 741741",
+      textHref: "sms:741741",
+      website: "https://www.crisistextline.org/",
       description: "Free, 24/7 support for people in crisis via text message",
       availability: "24/7",
       type: "text"
@@ -63,6 +50,9 @@ export const EmergencySupport = () => {
       id: "nami",
       name: "NAMI Helpline",
       phone: "1-800-950-6264",
+      text: "Text NAMI to 62640",
+      textHref: "sms:62640",
+      website: "https://www.nami.org/nami-helpline/",
       description: "Information, support and referrals for mental health conditions",
       availability: "Mon-Fri 10am-10pm ET",
       type: "hotline"
@@ -71,13 +61,14 @@ export const EmergencySupport = () => {
       id: "samhsa",
       name: "SAMHSA National Helpline",
       phone: "1-800-662-4357",
+      website: "https://www.samhsa.gov/find-help/helplines/national-helpline",
       description: "Treatment referral service for substance abuse and mental health",
       availability: "24/7",
       type: "hotline"
     },
     {
       id: "emergency",
-      name: "Emergency Services",
+      name: "Emergency Services (U.S.)",
       phone: "911",
       description: "Immediate emergency medical and psychiatric services",
       availability: "24/7",
@@ -100,8 +91,8 @@ export const EmergencySupport = () => {
 
   const immediateSteps = [
     {
-      title: "Ensure Immediate Safety",
-      description: "Remove any means of harm from your environment",
+      title: "Move Toward Safety",
+      description: "If you can, move to a safer place and ask someone you trust to stay with you.",
       icon: Shield
     },
     {
@@ -121,36 +112,12 @@ export const EmergencySupport = () => {
     }
   ];
 
-  const handleCrisisAssessment = () => {
+  const handleActivateCrisisSupport = () => {
     setIsInCrisis(true);
     toast({
       title: "Crisis Mode Activated",
-      description: "You're now in crisis support mode. Help is available immediately.",
+      description: "This app cannot assess danger or contact help. Use a direct contact link below.",
       variant: "destructive"
-    });
-  };
-
-  const handleCallCrisis = (phone: string) => {
-    // In a real app, this would initiate a call
-    toast({
-      title: `Calling ${phone}`,
-      description: "In a real application, this would dial the crisis number.",
-    });
-  };
-
-  const handleFindLocal = () => {
-    if (!zipCode) {
-      toast({
-        title: "Zip Code Required",
-        description: "Please enter your zip code to find local resources.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    toast({
-      title: "Finding Local Resources",
-      description: `Searching for mental health services near ${zipCode}...`,
     });
   };
 
@@ -173,19 +140,23 @@ export const EmergencySupport = () => {
               <Button 
                 size="lg" 
                 className="bg-red-600 hover:bg-red-700 text-white w-full"
-                onClick={() => handleCallCrisis("988")}
+                asChild
               >
-                <Phone className="w-5 h-5 mr-2" />
-                Call 988 Now
+                <a href="tel:988">
+                  <Phone className="w-5 h-5 mr-2" />
+                  Call 988 Now
+                </a>
               </Button>
               <Button 
                 size="lg" 
                 variant="outline"
                 className="border-red-300 text-red-700 hover:bg-red-50 w-full"
-                onClick={() => handleCallCrisis("911")}
+                asChild
               >
-                <AlertTriangle className="w-5 h-5 mr-2" />
-                Emergency 911
+                <a href="tel:911">
+                  <AlertTriangle className="w-5 h-5 mr-2" />
+                  Emergency 911
+                </a>
               </Button>
             </div>
           </CardContent>
@@ -196,7 +167,7 @@ export const EmergencySupport = () => {
           <CardHeader>
             <CardTitle>Take These Steps Right Now</CardTitle>
             <CardDescription>
-              Follow these immediate safety steps while help is on the way
+              Use these steps while you contact someone you trust or a crisis resource.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -232,15 +203,19 @@ export const EmergencySupport = () => {
                   </div>
                   <div className="flex gap-2">
                     {resource.phone && (
-                      <Button onClick={() => handleCallCrisis(resource.phone)}>
-                        <Phone className="w-4 h-4 mr-2" />
-                        {resource.phone}
+                      <Button asChild>
+                        <a href={`tel:${resource.phone.replace(/[^0-9+]/g, "")}`}>
+                          <Phone className="w-4 h-4 mr-2" />
+                          {resource.phone}
+                        </a>
                       </Button>
                     )}
-                    {resource.text && (
-                      <Button variant="outline" size="sm">
-                        <MessageCircle className="w-4 h-4 mr-2" />
-                        Text
+                    {resource.text && resource.textHref && (
+                      <Button asChild variant="outline" size="sm">
+                        <a href={resource.textHref}>
+                          <MessageCircle className="w-4 h-4 mr-2" />
+                          {resource.text}
+                        </a>
                       </Button>
                     )}
                   </div>
@@ -270,7 +245,7 @@ export const EmergencySupport = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-orange-800">
             <AlertTriangle className="w-6 h-6" />
-            Are You in Crisis Right Now?
+            Need Support Right Now?
           </CardTitle>
           <CardDescription className="text-orange-700">
             If you're having thoughts of hurting yourself or others, or feeling like you can't cope, immediate help is available.
@@ -279,13 +254,13 @@ export const EmergencySupport = () => {
         <CardContent>
           <div className="flex gap-4">
             <Button 
-              onClick={handleCrisisAssessment}
+              onClick={handleActivateCrisisSupport}
               className="bg-red-600 hover:bg-red-700 text-white"
             >
               Yes, I Need Help Now
             </Button>
-            <Button variant="outline">
-              No, I'm Planning Ahead
+            <Button asChild variant="outline">
+              <a href="#safety-plan">No, I'm Planning Ahead</a>
             </Button>
           </div>
         </CardContent>
@@ -297,10 +272,10 @@ export const EmergencySupport = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Phone className="w-5 h-5 text-heal-600" />
-              24/7 Crisis Resources
+              Crisis and Support Resources
             </CardTitle>
             <CardDescription>
-              Professional help available anytime, day or night
+              U.S. services only. Availability varies; contact the organization directly using these links.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -326,23 +301,37 @@ export const EmergencySupport = () => {
                     </div>
                     <div className="flex gap-2">
                       {resource.phone && (
-                        <Button 
+                        <Button
+                          asChild
                           size="sm" 
-                          onClick={() => handleCallCrisis(resource.phone)}
                           className="bg-heal-600 hover:bg-heal-700"
                         >
-                          <Phone className="w-4 h-4 mr-2" />
-                          {resource.phone}
+                          <a href={`tel:${resource.phone.replace(/[^0-9+]/g, "")}`}>
+                            <Phone className="w-4 h-4 mr-2" />
+                            Call {resource.phone}
+                          </a>
                         </Button>
                       )}
-                      {resource.text && (
-                        <Button variant="outline" size="sm">
-                          <MessageCircle className="w-4 h-4 mr-2" />
-                          Text
+                      {resource.text && resource.textHref && (
+                        <Button asChild variant="outline" size="sm">
+                          <a href={resource.textHref}>
+                            <MessageCircle className="w-4 h-4 mr-2" />
+                            {resource.text}
+                          </a>
                         </Button>
                       )}
                     </div>
                   </div>
+                  {resource.website && (
+                    <a
+                      href={resource.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block text-sm text-heal-700 underline"
+                    >
+                      Official website
+                    </a>
+                  )}
                 </div>
               ))}
             </div>
@@ -357,49 +346,20 @@ export const EmergencySupport = () => {
               Find Local Support
             </CardTitle>
             <CardDescription>
-              Mental health services in your area
+              Use the U.S. government’s treatment locator. This app does not search by ZIP code.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex gap-2">
-              <Input
-                placeholder="Enter zip code"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
-              />
-              <Button onClick={handleFindLocal} className="bg-calm-600 hover:bg-calm-700">
-                Search
-              </Button>
-            </div>
-            
             <div className="space-y-3">
               <div className="p-4 border rounded-lg">
-                <h4 className="font-medium mb-2">Emergency Departments</h4>
+                <h4 className="font-medium mb-2">Find Treatment Services (U.S.)</h4>
                 <p className="text-sm text-gray-600 mb-2">
-                  Hospital emergency rooms provide immediate psychiatric evaluation and care.
+                  FindTreatment.gov helps locate mental health and substance use treatment. It is not for immediate emergencies; call 911 in the United States.
                 </p>
-                <Button variant="outline" size="sm">
-                  Find Nearest Hospital
-                </Button>
-              </div>
-              
-              <div className="p-4 border rounded-lg">
-                <h4 className="font-medium mb-2">Crisis Centers</h4>
-                <p className="text-sm text-gray-600 mb-2">
-                  Local crisis intervention centers offer immediate support and referrals.
-                </p>
-                <Button variant="outline" size="sm">
-                  Find Crisis Centers
-                </Button>
-              </div>
-              
-              <div className="p-4 border rounded-lg">
-                <h4 className="font-medium mb-2">Mobile Crisis Teams</h4>
-                <p className="text-sm text-gray-600 mb-2">
-                  Teams that can come to your location for crisis intervention.
-                </p>
-                <Button variant="outline" size="sm">
-                  Find Mobile Teams
+                <Button asChild variant="outline" size="sm">
+                  <a href="https://findtreatment.gov/" target="_blank" rel="noopener noreferrer">
+                    Open FindTreatment.gov
+                  </a>
                 </Button>
               </div>
             </div>
@@ -415,7 +375,7 @@ export const EmergencySupport = () => {
             Recognize Crisis Warning Signs
           </CardTitle>
           <CardDescription>
-            Learn to identify when you or someone else might need immediate help
+            Information only. SentiHeal does not evaluate these signs or alert anyone.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -436,10 +396,9 @@ export const EmergencySupport = () => {
               <div className="p-4 bg-blue-50 border-l-4 border-blue-500">
                 <h5 className="font-medium text-blue-800 mb-2">Remember:</h5>
                 <ul className="text-sm text-blue-700 space-y-1">
-                  <li>• Crisis feelings are temporary</li>
-                  <li>• Help is always available</li>
-                  <li>• You don't have to face this alone</li>
-                  <li>• Professional support can make a difference</li>
+                  <li>• You deserve support</li>
+                  <li>• Consider contacting someone you trust</li>
+                  <li>• A qualified professional can discuss care options</li>
                 </ul>
               </div>
               
@@ -449,7 +408,7 @@ export const EmergencySupport = () => {
                   <li>• Take it seriously</li>
                   <li>• Listen without judgment</li>
                   <li>• Help them get professional support</li>
-                  <li>• Don't leave them alone</li>
+                  <li>• If safe, stay with them while arranging support</li>
                 </ul>
               </div>
             </div>
@@ -458,14 +417,14 @@ export const EmergencySupport = () => {
       </Card>
 
       {/* Safety Planning */}
-      <Card>
+      <Card id="safety-plan">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-heal-600" />
             Create Your Safety Plan
           </CardTitle>
           <CardDescription>
-            Prepare in advance for difficult times
+            Prepare in advance for difficult times. This form is not saved or shared; do not enter sensitive details on a shared device.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -518,14 +477,14 @@ export const EmergencySupport = () => {
                   Making my environment safer:
                 </label>
                 <Textarea 
-                  placeholder="Remove or secure items that could be used for self-harm..."
+                  placeholder="Think about changes that help you feel safer; consider discussing them with a qualified professional."
                   className="h-20"
                 />
               </div>
               
-              <Button className="w-full bg-gradient-to-r from-heal-500 to-calm-500 hover:from-heal-600 hover:to-calm-600">
-                Save My Safety Plan
-              </Button>
+              <p className="text-sm text-muted-foreground">
+                Write down or copy any plan you want to keep. Leaving this screen clears these fields.
+              </p>
             </div>
           </div>
         </CardContent>
