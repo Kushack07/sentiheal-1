@@ -2,12 +2,6 @@
 
 **A mental-wellness support interface prototype**
 
-> **Safety and privacy:** SentiHeal is not a medical device, healthcare provider,
-> crisis service, or substitute for professional care. The optional cloud chat is a
-> general-purpose AI feature, not clinical advice and not monitored for emergencies.
-> Do not include real health information or identifying details in chat. Cloud chat
-> sign-in requires an email address stored by Amazon Cognito.
-
 ## Overview
 
 SentiHeal is a React prototype for conversation, mood tracking, CBT-style exercises,
