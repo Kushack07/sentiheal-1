@@ -1,0 +1,11 @@
+{
+  "name": "sentiheal-chat-resolver",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1195.0"
+  }
+}

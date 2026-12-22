@@ -5,8 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  // Netlify serves the app from the root path
-  base: '/',
+  // GitHub Pages hosts this project under /sentiheal; local and Netlify use the root.
+  base: process.env.GITHUB_ACTIONS === "true" ? "/sentiheal/" : "/",
   server: {
     host: "::",
     port: 8080,

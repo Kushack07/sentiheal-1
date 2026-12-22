@@ -94,9 +94,9 @@ export const FamilyConnect = () => {
 
   const [privacySettings, setPrivacySettings] = useState({
     autoShareMood: false,
-    autoShareProgress: true,
-    emergencySharing: true,
-    weeklyReports: true
+    autoShareProgress: false,
+    emergencySharing: false,
+    weeklyReports: false
   });
 
   const { toast } = useToast();
@@ -105,7 +105,7 @@ export const FamilyConnect = () => {
     if (!newMember.name || !newMember.email) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all fields to send an invitation.",
+        description: "Please fill in a name and email to add a sample profile.",
         variant: "destructive"
       });
       return;
@@ -129,8 +129,8 @@ export const FamilyConnect = () => {
     setNewMember({ name: "", email: "", relationship: "" });
     
     toast({
-      title: "Invitation Sent",
-      description: `Invitation sent to ${newMember.email}. They'll receive instructions to join your support network.`,
+      title: "Sample profile added",
+      description: `No email was sent. ${newMember.email} was added only to this page's local demo state.`,
     });
   };
 
@@ -164,6 +164,11 @@ export const FamilyConnect = () => {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
+      <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        Demo only: profiles and updates are sample data. Invitations, sharing, and
+        notifications are not sent, and these controls do not protect or persist real
+        health information. Do not enter real personal details.
+      </div>
       {/* Overview Cards */}
       <div className="grid md:grid-cols-3 gap-4">
         <Card>
@@ -175,29 +180,29 @@ export const FamilyConnect = () => {
             <div className="text-2xl font-bold text-heal-600">
               {familyMembers.filter(m => m.status === 'active').length}
             </div>
-            <p className="text-xs text-muted-foreground">Active connections</p>
+            <p className="text-xs text-muted-foreground">Sample profiles</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Updates Shared</CardTitle>
+            <CardTitle className="text-sm font-medium">Sample Updates</CardTitle>
             <Share2 className="h-4 w-4 text-calm-600" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-calm-600">{updates.length}</div>
-            <p className="text-xs text-muted-foreground">This month</p>
+            <p className="text-xs text-muted-foreground">Illustrative content</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Privacy Level</CardTitle>
+            <CardTitle className="text-sm font-medium">Sharing Controls</CardTitle>
             <Shield className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">Controlled</div>
-            <p className="text-xs text-muted-foreground">You choose what to share</p>
+            <div className="text-2xl font-bold text-green-600">Demo only</div>
+            <p className="text-xs text-muted-foreground">Changes stay on this page</p>
           </CardContent>
         </Card>
       </div>
@@ -205,8 +210,8 @@ export const FamilyConnect = () => {
       <Tabs defaultValue="network" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="network">My Network</TabsTrigger>
-          <TabsTrigger value="sharing">Shared Updates</TabsTrigger>
-          <TabsTrigger value="privacy">Privacy Settings</TabsTrigger>
+          <TabsTrigger value="sharing">Sample Updates</TabsTrigger>
+          <TabsTrigger value="privacy">Demo Settings</TabsTrigger>
           <TabsTrigger value="resources">Family Resources</TabsTrigger>
         </TabsList>
 
@@ -248,7 +253,6 @@ export const FamilyConnect = () => {
                             <Switch
                               checked={member.permissions.viewMood}
                               onCheckedChange={(checked) => updatePermissions(member.id, 'viewMood', checked)}
-                              size="sm"
                             />
                             <span>View mood</span>
                           </div>
@@ -256,7 +260,6 @@ export const FamilyConnect = () => {
                             <Switch
                               checked={member.permissions.viewProgress}
                               onCheckedChange={(checked) => updatePermissions(member.id, 'viewProgress', checked)}
-                              size="sm"
                             />
                             <span>View progress</span>
                           </div>
@@ -264,7 +267,6 @@ export const FamilyConnect = () => {
                             <Switch
                               checked={member.permissions.viewSymptoms}
                               onCheckedChange={(checked) => updatePermissions(member.id, 'viewSymptoms', checked)}
-                              size="sm"
                             />
                             <span>View symptoms</span>
                           </div>
@@ -272,7 +274,6 @@ export const FamilyConnect = () => {
                             <Switch
                               checked={member.permissions.emergencyContact}
                               onCheckedChange={(checked) => updatePermissions(member.id, 'emergencyContact', checked)}
-                              size="sm"
                             />
                             <span>Emergency contact</span>
                           </div>
@@ -347,7 +348,7 @@ export const FamilyConnect = () => {
             <CardHeader>
               <CardTitle>Recent Shared Updates</CardTitle>
               <CardDescription>
-                Information you've shared with your support network
+                Sample information shown as if shared with a support network
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -434,10 +435,10 @@ export const FamilyConnect = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-green-600" />
-                Privacy & Sharing Settings
+                Demo Sharing Preferences
               </CardTitle>
               <CardDescription>
-                Control what information is automatically shared with your support network
+                Toggle local demo preferences. No information is shared with a support network.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -446,7 +447,7 @@ export const FamilyConnect = () => {
                   <div>
                     <h4 className="font-medium">Auto-share mood ratings</h4>
                     <p className="text-sm text-gray-600">
-                      Automatically share daily mood ratings with selected family members
+                      Demo preference only; no mood ratings are shared
                     </p>
                   </div>
                   <Switch
@@ -461,7 +462,7 @@ export const FamilyConnect = () => {
                   <div>
                     <h4 className="font-medium">Share progress updates</h4>
                     <p className="text-sm text-gray-600">
-                      Share when you complete CBT exercises or reach milestones
+                      Demo preference only; no updates are sent
                     </p>
                   </div>
                   <Switch
@@ -476,7 +477,7 @@ export const FamilyConnect = () => {
                   <div>
                     <h4 className="font-medium">Emergency sharing</h4>
                     <p className="text-sm text-gray-600">
-                      Allow emergency contacts to be notified if crisis patterns are detected
+                      No crisis detection or emergency notifications are implemented
                     </p>
                   </div>
                   <Switch
@@ -491,7 +492,7 @@ export const FamilyConnect = () => {
                   <div>
                     <h4 className="font-medium">Weekly reports</h4>
                     <p className="text-sm text-gray-600">
-                      Send summary reports to family members weekly
+                      Demo preference only; no reports are generated or sent
                     </p>
                   </div>
                   <Switch
@@ -503,13 +504,13 @@ export const FamilyConnect = () => {
                 </div>
               </div>
 
-              <div className="p-4 bg-green-50 border-l-4 border-green-400 rounded-r-lg">
-                <h5 className="font-medium text-green-800 mb-2">Your Privacy is Protected</h5>
-                <ul className="text-sm text-green-700 space-y-1">
-                  <li>• You control exactly what gets shared and with whom</li>
-                  <li>• Family members only see what you give permission for</li>
-                  <li>• All data is encrypted and HIPAA compliant</li>
-                  <li>• You can revoke access at any time</li>
+              <div className="p-4 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg">
+                <h5 className="font-medium text-amber-800 mb-2">Prototype Privacy Notice</h5>
+                <ul className="text-sm text-amber-700 space-y-1">
+                  <li>• This demo uses sample profiles and local component state</li>
+                  <li>• No invitations or updates are sent to other people</li>
+                  <li>• Data is not persisted or encrypted by this prototype</li>
+                  <li>• Do not enter real health or identifying information</li>
                 </ul>
               </div>
             </CardContent>
@@ -528,12 +529,14 @@ export const FamilyConnect = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-3">
                   <div className="p-4 border-l-4 border-heal-500 bg-heal-50">
-                    <h5 className="font-medium text-heal-800">Understanding Schizophrenia</h5>
+                    <h5 className="font-medium text-heal-800">Mental Health Information</h5>
                     <p className="text-sm text-heal-700 mt-1">
-                      Educational materials about symptoms, treatment, and recovery
+                      Browse information and support resources from NAMI.
                     </p>
-                    <Button variant="outline" size="sm" className="mt-2">
-                      View Resources
+                    <Button asChild variant="outline" size="sm" className="mt-2">
+                      <a href="https://www.nami.org/" target="_blank" rel="noopener noreferrer">
+                        Visit NAMI
+                      </a>
                     </Button>
                   </div>
                   
@@ -542,8 +545,10 @@ export const FamilyConnect = () => {
                     <p className="text-sm text-calm-700 mt-1">
                       Practical tips for providing effective support and encouragement
                     </p>
-                    <Button variant="outline" size="sm" className="mt-2">
-                      Read Guide
+                    <Button asChild variant="outline" size="sm" className="mt-2">
+                      <a href="https://www.nami.org/" target="_blank" rel="noopener noreferrer">
+                        Visit NAMI
+                      </a>
                     </Button>
                   </div>
                   
@@ -552,8 +557,10 @@ export const FamilyConnect = () => {
                     <p className="text-sm text-purple-700 mt-1">
                       What to do if your loved one is experiencing a mental health crisis
                     </p>
-                    <Button variant="outline" size="sm" className="mt-2">
-                      Emergency Guide
+                    <Button asChild variant="outline" size="sm" className="mt-2">
+                      <a href="https://988lifeline.org/get-help/" target="_blank" rel="noopener noreferrer">
+                        988 crisis resources
+                      </a>
                     </Button>
                   </div>
                 </div>
@@ -562,9 +569,9 @@ export const FamilyConnect = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Support Groups</CardTitle>
+                <CardTitle>Community Support Resources</CardTitle>
                 <CardDescription>
-                  Connect with other families facing similar challenges
+                  External organizations and treatment directories; availability varies.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -572,30 +579,36 @@ export const FamilyConnect = () => {
                   <div className="p-4 border rounded-lg">
                     <h5 className="font-medium">NAMI Family Support Groups</h5>
                     <p className="text-sm text-gray-600 mt-1">
-                      Free support groups for family members and friends
+                      Explore support and education resources from NAMI.
                     </p>
-                    <Button variant="outline" size="sm" className="mt-2">
-                      Find Local Groups
+                    <Button asChild variant="outline" size="sm" className="mt-2">
+                      <a href="https://www.nami.org/" target="_blank" rel="noopener noreferrer">
+                        Visit NAMI
+                      </a>
                     </Button>
                   </div>
                   
                   <div className="p-4 border rounded-lg">
-                    <h5 className="font-medium">Online Family Forums</h5>
+                    <h5 className="font-medium">NAMI HelpLine</h5>
                     <p className="text-sm text-gray-600 mt-1">
-                      Connect with other families online for support and advice
+                      Information, support, and referrals. Check the official site for current availability.
                     </p>
-                    <Button variant="outline" size="sm" className="mt-2">
-                      Join Forums
+                    <Button asChild variant="outline" size="sm" className="mt-2">
+                      <a href="https://www.nami.org/nami-helpline/" target="_blank" rel="noopener noreferrer">
+                        NAMI HelpLine
+                      </a>
                     </Button>
                   </div>
                   
                   <div className="p-4 border rounded-lg">
-                    <h5 className="font-medium">Family Therapy</h5>
+                    <h5 className="font-medium">Find Treatment Services</h5>
                     <p className="text-sm text-gray-600 mt-1">
-                      Professional guidance for the whole family
+                      Use the U.S. treatment locator to browse mental health services.
                     </p>
-                    <Button variant="outline" size="sm" className="mt-2">
-                      Find Therapists
+                    <Button asChild variant="outline" size="sm" className="mt-2">
+                      <a href="https://findtreatment.gov/" target="_blank" rel="noopener noreferrer">
+                        Find treatment services
+                      </a>
                     </Button>
                   </div>
                 </div>

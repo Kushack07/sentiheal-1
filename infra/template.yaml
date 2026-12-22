@@ -1,0 +1,217 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: SentiHeal authenticated, non-persistent Bedrock conversation API.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Description: Bedrock foundation model ID enabled in this account and region.
+  ChatMaxConcurrentExecutions:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    MaxValue: 20
+    Description: Safety limit for concurrent model requests.
+
+Resources:
+  SentiHealUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-users"
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          RequireUppercase: true
+          TemporaryPasswordValidityDays: 7
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  SentiHealUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub "${AWS::StackName}-web"
+      UserPoolId: !Ref SentiHealUserPool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  AppSyncLogsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: appsync.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: AppSyncErrorLogs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*"
+
+  SentiHealGraphQLApi:
+    Type: AWS::AppSync::GraphQLApi
+    Properties:
+      Name: !Sub "${AWS::StackName}-api"
+      AuthenticationType: AMAZON_COGNITO_USER_POOLS
+      UserPoolConfig:
+        AwsRegion: !Ref AWS::Region
+        DefaultAction: ALLOW
+        UserPoolId: !Ref SentiHealUserPool
+      LogConfig:
+        CloudWatchLogsRoleArn: !GetAtt AppSyncLogsRole.Arn
+        FieldLogLevel: ERROR
+        ExcludeVerboseContent: true
+      XrayEnabled: true
+
+  SentiHealGraphQLSchema:
+    Type: AWS::AppSync::GraphQLSchema
+    Properties:
+      ApiId: !GetAtt SentiHealGraphQLApi.ApiId
+      Definition: |
+        schema {
+          query: Query
+          mutation: Mutation
+        }
+
+        type Query {
+          apiStatus: String!
+        }
+
+        input ChatInput {
+          message: String!
+        }
+
+        type ChatResponse {
+          reply: String!
+        }
+
+        type Mutation {
+          sendMessage(input: ChatInput!): ChatResponse!
+        }
+
+  ChatResolverInvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: appsync.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeChatResolver
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt ChatResolverFunction.Arn
+
+  ChatResolverFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-chat"
+      CodeUri: ../backend/chat/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Timeout: 25
+      MemorySize: 512
+      ReservedConcurrentExecutions: !Ref ChatMaxConcurrentExecutions
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}"
+
+  ChatLambdaDataSource:
+    Type: AWS::AppSync::DataSource
+    Properties:
+      ApiId: !GetAtt SentiHealGraphQLApi.ApiId
+      Name: ChatResolver
+      Type: AWS_LAMBDA
+      ServiceRoleArn: !GetAtt ChatResolverInvokeRole.Arn
+      LambdaConfig:
+        LambdaFunctionArn: !GetAtt ChatResolverFunction.Arn
+
+  SendMessageResolver:
+    Type: AWS::AppSync::Resolver
+    DependsOn:
+      - SentiHealGraphQLSchema
+    Properties:
+      ApiId: !GetAtt SentiHealGraphQLApi.ApiId
+      TypeName: Mutation
+      FieldName: sendMessage
+      DataSourceName: !GetAtt ChatLambdaDataSource.Name
+      Kind: UNIT
+      RequestMappingTemplate: |
+        {
+          "version": "2017-02-28",
+          "operation": "Invoke",
+          "payload": {
+            "message": $util.toJson($ctx.args.input.message)
+          }
+        }
+      ResponseMappingTemplate: |
+        #if($ctx.error)
+          $util.error("The chat service is temporarily unavailable.", "ServiceUnavailable")
+        #end
+        $util.toJson($ctx.result)
+
+  ApiStatusResolver:
+    Type: AWS::AppSync::Resolver
+    DependsOn:
+      - SentiHealGraphQLSchema
+    Properties:
+      ApiId: !GetAtt SentiHealGraphQLApi.ApiId
+      TypeName: Query
+      FieldName: apiStatus
+      Kind: UNIT
+      DataSourceName: !GetAtt ChatLambdaDataSource.Name
+      RequestMappingTemplate: |
+        {
+          "version": "2017-02-28",
+          "operation": "Invoke",
+          "payload": { "operation": "status" }
+        }
+      ResponseMappingTemplate: |
+        $util.toJson($ctx.result)
+
+Outputs:
+  GraphQLUrl:
+    Description: AppSync endpoint for VITE_APPSYNC_GRAPHQL_URL.
+    Value: !GetAtt SentiHealGraphQLApi.GraphQLUrl
+  UserPoolId:
+    Description: Cognito user pool for VITE_COGNITO_USER_POOL_ID.
+    Value: !Ref SentiHealUserPool
+  UserPoolClientId:
+    Description: Cognito web client for VITE_COGNITO_USER_POOL_CLIENT_ID.
+    Value: !Ref SentiHealUserPoolClient
+  Region:
+    Description: AWS region for VITE_AWS_REGION.
+    Value: !Ref AWS::Region

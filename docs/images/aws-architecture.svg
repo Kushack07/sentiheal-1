@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="900" viewBox="0 0 1700 900" role="img" aria-labelledby="title description">
+  <title id="title">SentiHeal AWS chat architecture</title>
+  <desc id="description">The current frontend is hosted on GitHub Pages. The proposed, not-yet-deployed AWS backend authenticates users with Cognito, authorizes an AppSync GraphQL request, invokes Lambda, and calls Amazon Bedrock. CloudWatch receives operational errors. No database or transcript storage is included.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#263746" stroke-width="2"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #263746; }
+      .frame { fill: #fff; stroke: #263746; stroke-width: 4; }
+      .account { fill: #fff; stroke: #263746; stroke-width: 3; }
+      .node { fill: #fff; stroke: #526579; stroke-width: 2; }
+      .line { fill: none; stroke: #263746; stroke-width: 3; marker-end: url(#arrow); }
+      .data { fill: none; stroke: #526579; stroke-width: 2; stroke-dasharray: 8 6; marker-end: url(#arrow); }
+      .label { font-size: 22px; font-weight: 600; }
+      .small { font-size: 16px; }
+      .step { fill: #263746; }
+      .step-text { fill: #fff; font-size: 17px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
+    </style>
+  </defs>
+
+  <rect x="22" y="22" width="1656" height="856" rx="4" class="frame"/>
+  <rect x="22" y="22" width="74" height="64" fill="#263746"/>
+  <text x="59" y="64" fill="white" font-size="24" font-weight="bold" text-anchor="middle">aws</text>
+  <text x="122" y="66" font-size="30" font-weight="600">SentiHeal cloud chat request path</text>
+  <text x="1230" y="64" font-size="17" font-weight="600" fill="#9b2c2c">BACKEND DESIGN — NOT DEPLOYED</text>
+
+  <rect x="510" y="130" width="1135" height="575" rx="4" class="account"/>
+  <rect x="510" y="130" width="66" height="56" fill="#263746"/>
+  <path d="M528 164c-8 0-10-12-2-16 4-10 18-8 20 1 8-4 16 5 11 12-1 2-4 3-7 3z" fill="none" stroke="white" stroke-width="2"/>
+  <text x="596" y="168" font-size="26" font-weight="600">Customer AWS Account — optional backend</text>
+
+  <g>
+    <rect x="66" y="285" width="170" height="104" rx="7" class="node"/>
+    <rect x="66" y="285" width="10" height="104" fill="#526579"/>
+    <text x="151" y="326" text-anchor="middle" class="label">User</text>
+    <text x="151" y="357" text-anchor="middle" class="small">Browser</text>
+  </g>
+  <g>
+    <rect x="286" y="285" width="184" height="104" rx="7" class="node"/>
+    <rect x="286" y="285" width="10" height="104" fill="#8c4fff"/>
+    <text x="378" y="326" text-anchor="middle" class="label">GitHub Pages</text>
+    <text x="378" y="357" text-anchor="middle" class="small">Vite static frontend</text>
+  </g>
+  <circle cx="260" cy="262" r="17" class="step"/><text x="260" y="262" class="step-text">1</text>
+  <path d="M236 337 H286" class="line"/>
+
+  <g>
+    <rect x="565" y="250" width="190" height="120" rx="7" class="node"/>
+    <rect x="565" y="250" width="10" height="120" fill="#dd344c"/>
+    <text x="660" y="294" text-anchor="middle" class="label">Amazon Cognito</text>
+    <text x="660" y="325" text-anchor="middle" class="small">User Pool sign-in</text>
+    <text x="660" y="349" text-anchor="middle" class="small">ID token</text>
+  </g>
+  <g>
+    <rect x="825" y="250" width="190" height="120" rx="7" class="node"/>
+    <rect x="825" y="250" width="10" height="120" fill="#e7157b"/>
+    <text x="920" y="294" text-anchor="middle" class="label">AWS AppSync</text>
+    <text x="920" y="325" text-anchor="middle" class="small">Cognito-authorized</text>
+    <text x="920" y="349" text-anchor="middle" class="small">GraphQL API</text>
+  </g>
+  <g>
+    <rect x="1080" y="250" width="200" height="120" rx="7" class="node"/>
+    <rect x="1080" y="250" width="10" height="120" fill="#ed7100"/>
+    <text x="1180" y="294" text-anchor="middle" class="label">AWS Lambda</text>
+    <text x="1180" y="325" text-anchor="middle" class="small">Validate current message</text>
+    <text x="1180" y="349" text-anchor="middle" class="small">No transcript storage</text>
+  </g>
+  <g>
+    <rect x="1380" y="250" width="220" height="120" rx="7" class="node"/>
+    <rect x="1380" y="250" width="10" height="120" fill="#ed7100"/>
+    <text x="1490" y="294" text-anchor="middle" class="label">Amazon Bedrock</text>
+    <text x="1490" y="325" text-anchor="middle" class="small">Converse API</text>
+    <text x="1490" y="349" text-anchor="middle" class="small">Foundation model</text>
+  </g>
+
+  <circle cx="530" cy="228" r="17" class="step"/><text x="530" y="228" class="step-text">2</text>
+  <circle cx="790" cy="228" r="17" class="step"/><text x="790" y="228" class="step-text">3</text>
+  <circle cx="1048" cy="228" r="17" class="step"/><text x="1048" y="228" class="step-text">4</text>
+  <circle cx="1347" cy="228" r="17" class="step"/><text x="1347" y="228" class="step-text">5</text>
+
+  <path d="M470 305 H565" class="line"/>
+  <text x="478" y="291" class="small">sign in</text>
+  <path d="M755 310 H825" class="data"/>
+  <text x="756" y="296" class="small">auth</text>
+  <path d="M470 378 H790 V430 H920 V370" class="line"/>
+  <text x="540" y="454" class="small">current message + Cognito ID token</text>
+  <path d="M1015 310 H1080" class="line"/>
+  <path d="M1280 310 H1380" class="line"/>
+  <text x="1300" y="294" class="small">model request</text>
+
+  <g>
+    <rect x="910" y="500" width="290" height="100" rx="7" class="node"/>
+    <rect x="910" y="500" width="10" height="100" fill="#d86613"/>
+    <text x="1055" y="541" text-anchor="middle" class="label">Amazon CloudWatch</text>
+    <text x="1055" y="572" text-anchor="middle" class="small">Operational errors only</text>
+  </g>
+  <path d="M1180 370 V480 Q1180 490 1170 490 V500" class="data"/>
+  <text x="1195" y="448" class="small">redacted error metadata</text>
+
+  <g>
+    <rect x="565" y="500" width="260" height="100" rx="7" class="node"/>
+    <rect x="565" y="500" width="10" height="100" fill="#527fff"/>
+    <text x="695" y="541" text-anchor="middle" class="label">AWS SAM / CloudFormation</text>
+    <text x="695" y="572" text-anchor="middle" class="small">Backend provisioning template</text>
+  </g>
+
+  <text x="66" y="474" font-size="17" font-weight="600">Response returns to the browser along the authenticated request path.</text>
+  <rect x="66" y="650" width="1534" height="100" rx="6" fill="#f3f5f7" stroke="#c3cbd3"/>
+  <text x="96" y="686" font-size="18" font-weight="600">Intentionally not included:</text>
+  <text x="342" y="686" font-size="17">DynamoDB or transcript persistence · automated crisis detection/dispatch · SNS · S3/CloudFront</text>
+  <text x="96" y="722" font-size="17">No HIPAA/compliance claim. GitHub Pages is the current host; AWS resources above require deployment.</text>
+
+  <text x="66" y="812" font-size="16" fill="#66788a">Cloud chat requires Cognito sign-in and explicit consent. The client sends one message; the app does not contact emergency services.</text>
+</svg>
